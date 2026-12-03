@@ -61,6 +61,36 @@ npm run build
 | 总结报告 | `report` | 巡检报告 | 报告周期、覆盖地块、问题汇总 |
 | 离线缓存 | `offline_cache` | 缓存数据 | 数据模块、缓存时间、数据大小 |
 
+## 现场照片领用凭据
+
+`影像相册` 与 `田间巡检` 已增加独立的照片领用台账（`field-patrol:photo-claims`），用于处理同名照片、跨页面领用和巡检签收责任：
+
+- 照片身份由 `文件名 + 拍摄者 + 点位编号/名称 + 采集时刻 + 拍摄凭据` 共同确定；文件名相同也会保留为多笔独立提交。
+- 手机端可登记照片并执行「手机领用」，生成 `手机已放行` 凭据；田间巡检确认页可选择待签巡检和确认点位，生成 `已确认` 巡检回执。
+- 唯一约束范围是 `拍摄凭据 + 点位`：同一点位只能有一份有效确认；同一照片换到另一个巡检点时使用新范围重新确认。
+- 没有领用权限的人员（可在面板右上角切换到 `赵六` 验证）只能看到本人尚待交接的照片，不能放行、确认或签收。
+- `手机已放行` 但巡检尚无回执时，重开页面后可「继续确认回执」；若核对后确认没有形成有效领用，可两步操作「查明领用未发生」。
+- 巡检签收会检查关联上传回执、未闭合领用和重复确认；待认领/未闭合影像不会把巡检标记为已完成带图巡检。同点位后到影像会列出接收责任人，并可跳回影像相册定位。
+- 打开 `/photo_album`（或点击导航中的「手机照片领用」，`/photo-claim` 会重定向到该页）会首次载入「同名交错演练」；也可点击面板中的「载入同名交错演练」重建题述场景，或「清空领用台账」回到空白状态。`/desk/index.html` 已增加手机照片领用入口。
+
+核心实现：
+
+```text
+frontend/src/domain/photo-claim.ts          领用台账、权限、唯一性和签收规则
+frontend/src/domain/photo-claim-scenario.ts 同名两提交 + 同凭据两次领用演练
+frontend/src/data/photo-claim-store.ts      localStorage / 内存存储
+frontend/src/api/photo-claim-service.ts     面板与巡检签收调用的服务
+frontend/src/components/PhotoClaimPanel.vue  影像相册中的手机传图、领用和流水
+frontend/src/components/InspectionPhotoReceiptPanel.vue 巡检签收凭据核对
+```
+
+规则与界面交错流程测试：
+
+```bash
+cd frontend
+npm test -- photo-claim
+```
+
 ## 约定
 
 - 所有模块共享 `frontend/src/views/WorkbenchView.vue|tsx`，读写统一走

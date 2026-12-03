@@ -92,6 +92,27 @@ button.secondary {
   color: var(--ink);
   border: 1px solid var(--line);
 }
+a.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 15px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+a.button.secondary {
+  background: #edf2ef;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.photo-entry {
+  border-color: #9db8aa;
+  background: linear-gradient(180deg, #f7faf7, #fff);
+}
 button:disabled {
   opacity: 0.55;
 }

@@ -28,6 +28,9 @@
       </span>
     </p>
 
+    <PhotoClaimPanel v-if="meta.key === 'photo_album'" />
+    <InspectionPhotoReceiptPanel v-else-if="meta.key === 'inspection'" @signed="reload" />
+
     <form class="filter-bar" @submit.prevent="reload">
       <label v-for="field in filterFields" :key="field" class="filter-item">
         <span>{{ field }}</span>
@@ -103,6 +106,9 @@ import {
   moduleMeta,
   runAction as applyAction,
 } from '@/api/local-service'
+import { photoClaimService } from '@/api/photo-claim-service'
+import PhotoClaimPanel from '@/components/PhotoClaimPanel.vue'
+import InspectionPhotoReceiptPanel from '@/components/InspectionPhotoReceiptPanel.vue'
 import type { EntryRow } from '@/data/types'
 
 const props = defineProps<{ moduleKey: string }>()
@@ -168,7 +174,10 @@ async function submitCreate() {
 async function runAction(action: string, row: EntryRow) {
   errorMessage.value = ''
   try {
-    const result = await applyAction(meta.key, Number(row.id), action)
+    const result =
+      meta.key === 'inspection' && action === '提交巡检'
+        ? photoClaimService.signInspection(Number(row.id))
+        : await applyAction(meta.key, Number(row.id), action)
     if (!result.ok) throw new Error(result.message)
     await reload()
   } catch (error) {

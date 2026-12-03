@@ -7,6 +7,7 @@ const router = createRouter({
   history: createWebHistory(),
   routes: [
     { path: '/', name: 'overview', component: Overview },
+    { path: '/photo-claim', redirect: '/photo_album' },
     { path: '/:moduleKey', name: 'module', component: WorkbenchView, props: true },
   ],
 })
